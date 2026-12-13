@@ -31,6 +31,13 @@ if [ ! -x "$BIN" ]; then
     echo "sep-ai: executable permissions restored."
 fi
 
+# The page is served from the plugin checkout through this link; make it again if a checkout
+# arrived without the install script running.
+LINK="$(dirname "$BIN")/webui"
+if [ ! -f "$LINK/index.html" ] && [ -f "$HERE/webui/index.html" ]; then
+    ln -sfn "$HERE/webui" "$LINK" && echo "sep-ai: linked the web page at $LINK"
+fi
+
 
 setting() { sed -n "s|.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*|\1|p" "$CONF" | head -n 1; }
 set_setting() { sed -i "s|\"$1\"[[:space:]]*:[[:space:]]*\"[^\"]*\"|\"$1\": \"$2\"|" "$CONF"; }

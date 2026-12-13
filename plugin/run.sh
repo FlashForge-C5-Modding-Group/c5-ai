@@ -10,8 +10,16 @@ export SEP_AI_MODELS="$HERE/models"
 
 BIN=/usr/data/opencreator/sep-ai/c/sep_ai
 
+# The binary runs from outside the plugin folder so an update can replace it while it runs.
+# If it's gone (a fresh checkout, or an update that didn't run the install script), put it back
+# from this checkout instead of refusing to start.
+if [ ! -f "$BIN" ] && [ -f "$HERE/c/sep_ai" ]; then
+    mkdir -p "$(dirname "$BIN")" && cp "$HERE/c/sep_ai" "$BIN" && chmod 755 "$BIN" \
+        && echo "sep-ai: restored the binary to $BIN from the plugin folder"
+fi
+
 if [ ! -f "$BIN" ]; then
-    echo "sep-ai: external binary is missing: $BIN" >&2
+    echo "sep-ai: external binary is missing: $BIN (and $HERE/c/sep_ai is gone too; reinstall the plugin)" >&2
     exit 1
 fi
 

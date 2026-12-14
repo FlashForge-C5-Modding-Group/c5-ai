@@ -11,11 +11,12 @@ export SEP_AI_MODELS="$HERE/models"
 BIN=/usr/data/opencreator/sep-ai/c/sep_ai
 
 # The binary runs from outside the plugin folder so an update can replace it while it runs.
-# If it's gone (a fresh checkout, or an update that didn't run the install script), put it back
-# from this checkout instead of refusing to start.
-if [ ! -f "$BIN" ] && [ -f "$HERE/c/sep_ai" ]; then
-    mkdir -p "$(dirname "$BIN")" && cp "$HERE/c/sep_ai" "$BIN" && chmod 755 "$BIN" \
-        && echo "sep-ai: restored the binary to $BIN from the plugin folder"
+# Updates from Fluidd/Mainsail (git pull or Recover) never run the install script, so copy the
+# checkout's binary out whenever it's missing or differs from the one there.
+if [ -f "$HERE/c/sep_ai" ] && ! cmp -s "$HERE/c/sep_ai" "$BIN"; then
+    mkdir -p "$(dirname "$BIN")" && cp "$HERE/c/sep_ai" "$BIN.new" && chmod 755 "$BIN.new" \
+        && mv -f "$BIN.new" "$BIN" \
+        && echo "sep-ai: copied the binary to $BIN from the plugin folder"
 fi
 
 if [ ! -f "$BIN" ]; then
@@ -31,10 +32,13 @@ if [ ! -x "$BIN" ]; then
     echo "sep-ai: executable permissions restored."
 fi
 
-# The page is served from the plugin checkout through this link; make it again if a checkout
-# arrived without the install script running.
-LINK="$(dirname "$BIN")/webui"
+# The page is served from the plugin checkout through this link, which the binary finds at
+# <its folder>/../webui; make it again if a checkout arrived without the install script running
+# (older installs had no link, or a folder there). e98d556 put it one level too deep: remove that.
+LINK="$(dirname "$(dirname "$BIN")")/webui"
+[ -L "$(dirname "$BIN")/webui" ] && rm -f "$(dirname "$BIN")/webui"
 if [ ! -f "$LINK/index.html" ] && [ -f "$HERE/webui/index.html" ]; then
+    [ -L "$LINK" ] || rm -rf "$LINK"
     ln -sfn "$HERE/webui" "$LINK" && echo "sep-ai: linked the web page at $LINK"
 fi
 
@@ -88,5 +92,19 @@ if [ -f "$CONF" ]; then
         echo "sep-ai: no camera answered; keeping camera '$(setting camera)'" >&2
     fi
 fi
+
+# Fluidd/Mainsail updates don't restart plugins: when the checkout's binary changes, stop the
+# running one so oc-plugin starts this script again, which copies the new binary out.
+PARENT=$$
+(
+    while sleep 60; do
+        kill -0 "$PARENT" 2>/dev/null || exit 0
+        if [ -f "$HERE/c/sep_ai" ] && ! cmp -s "$HERE/c/sep_ai" "$BIN"; then
+            echo "sep-ai: the plugin was updated; restarting to use the new version"
+            kill "$PARENT"
+            exit 0
+        fi
+    done
+) &
 
 exec "$BIN"

@@ -10,66 +10,75 @@
     {
       "name": "issue",
       "role": "alert",
-      "scale": 3.7809691799375167e-07,
-      "bias": 0.0044443318620324135
+      "scale": 4.1002046841922643e-07,
+      "bias": 0.005841199774295092
     }
   ],
   "about": {
     "arch": "mobilenetv3_small_100",
-    "dataset": "sepai-v2",
-    "run": "sepai-v2_20261212-0508",
-    "epoch": 21,
-    "packed": "2026-12-12 09:18",
+    "dataset": "sepai-v3",
+    "run": "sepai-v3_20261224-2118",
+    "epoch": 8,
+    "packed": "2026-12-24 21:52",
     "test_at_0.5": {
       "issue": {
-        "ap": 0.993,
-        "precision": 0.9811,
-        "recall": 0.9616,
-        "f1": 0.9713,
-        "false_alarm_rate": 0.1518
+        "ap": 0.9928,
+        "precision": 0.9808,
+        "recall": 0.9663,
+        "f1": 0.9735,
+        "false_alarm_rate": 0.1626
+      }
+    },
+    "printers_not_trained_on_at_0.5": {
+      "issue": {
+        "ap": 0.8529,
+        "precision": 0.5957,
+        "recall": 0.875,
+        "f1": 0.7089,
+        "false_alarm_rate": 0.0442
       }
     },
     "int8_vs_float": {
       "0.5": {
         "float": {
-          "precision": 0.9811,
-          "recall": 0.9616,
-          "f1": 0.9713,
-          "false_alarm_rate": 0.1518
+          "precision": 0.9801,
+          "recall": 0.9718,
+          "f1": 0.9759,
+          "false_alarm_rate": 0.1522
         },
         "int8": {
-          "precision": 0.9816,
-          "recall": 0.9592,
-          "f1": 0.9703,
-          "false_alarm_rate": 0.1479
+          "precision": 0.98,
+          "recall": 0.9689,
+          "f1": 0.9744,
+          "false_alarm_rate": 0.1522
         }
       },
       "0.6": {
         "float": {
-          "precision": 0.982,
-          "recall": 0.9545,
-          "f1": 0.968,
-          "false_alarm_rate": 0.144
+          "precision": 0.98,
+          "recall": 0.9689,
+          "f1": 0.9744,
+          "false_alarm_rate": 0.1522
         },
         "int8": {
-          "precision": 0.9819,
-          "recall": 0.954,
-          "f1": 0.9678,
-          "false_alarm_rate": 0.144
+          "precision": 0.98,
+          "recall": 0.9689,
+          "f1": 0.9744,
+          "false_alarm_rate": 0.1522
         }
       },
       "0.7": {
         "float": {
-          "precision": 0.9843,
-          "recall": 0.9483,
-          "f1": 0.966,
-          "false_alarm_rate": 0.1245
+          "precision": 0.9799,
+          "recall": 0.9661,
+          "f1": 0.973,
+          "false_alarm_rate": 0.1522
         },
         "int8": {
-          "precision": 0.9842,
-          "recall": 0.9478,
-          "f1": 0.9657,
-          "false_alarm_rate": 0.1245
+          "precision": 0.9799,
+          "recall": 0.9661,
+          "f1": 0.973,
+          "false_alarm_rate": 0.1522
         }
       }
     }

@@ -1,4 +1,4 @@
-# Images in sepai-v2
+# Images in sepai-v3
 
 Public datasets (Roboflow Universe):
 
@@ -13,4 +13,5 @@ Public datasets (Roboflow Universe):
 - [minedorothy/3dprintfail](https://universe.roboflow.com/minedorothy/3dprintfail) - CC BY 4.0, 3111 images
 - [wangdada/3d_fdm_faults_detection-krkkr](https://universe.roboflow.com/wangdada/3d_fdm_faults_detection-krkkr) - CC BY 4.0, 379 images
 
-The rest are the owner's own photos (see manifest.csv, column consent).
+The rest are photos taken by the owner of this project, or sent by printer owners who turned on photo sharing
+in sep-ai to train the next model.

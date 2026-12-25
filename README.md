@@ -44,13 +44,23 @@ with `/?action=snapshot` and `/snapshot`, and writes the first that answers to `
 
 ### Sending photos
 
-Sending photos to a dataset is turned off in this version. Photos are still kept on the printer, as before.
+Off until you turn it on. **Turn on photo sharing** on the page sends a few camera photos when a print ends; they
+train the next model, which is how it learns to make fewer false alarms. The page lists what is sent and what is not,
+and you can turn it off at any time.
+
+### Notifications
+
+Add an address under **Notifications** to get a message with the photo when a print looks wrong or was paused:
+
+- an [Apprise](https://github.com/caronc/apprise/wiki) address, like `discord://...`, `tgram://...` or `ntfy://...`.
+  The first one installs Apprise on the printer (about 23 MB and three minutes, never during a print);
+- or the `http://` address of an Apprise server of your own. Nothing is installed, so this suits printers with 256 MB.
 
 ### Crop
 
 By default the full camera frame is scored, matching the model's calibration and evaluation. To exclude the door
 frame or another unwanted area, set `crop_left`, `crop_right`, `crop_top` and `crop_bottom` to percentages of the
-frame to cut off (default 0, 0, 0, 0). The remaining image is scaled to the model's input with pixel averaging.
+frame to cut off (default 0, 0, 0, 0). The remaining image is scaled to the model's input the same way as the training photos.
 
 ### Zoomed second check
 

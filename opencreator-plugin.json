@@ -1,7 +1,7 @@
 {
   "id": "sep-ai",
   "name": "Creator 5 AI",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Native failure detection on the FlashForge C5's X2600 RISC-V core, with a WebUI on port 7180.",
   "author": "Cartrigger",
   "homepage": "https://github.com/FlashForge-C5-Modding-Group/c5-ai",

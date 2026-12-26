@@ -21,11 +21,11 @@ network, pick this printer's SBC once with `oc-plugin moonraker --scan`. To use 
 
 ## Contents
 
-- `c/sep_ai` — compiled native service and WebUI/photo API
-- `models/` — X2600 firmware `sepai-x2600.bin`, the integer network `sepai.int8.bin` and its `model.json`
-- `webui/index.html` — browser interface
-- `plugin/` — OpenCreator install, launch, and uninstall scripts
-- `opencreator-plugin.json` — plugin manifest
+- `c/sep_ai` -- compiled native service and WebUI/photo API
+- `models/` -- X2600 firmware `sepai-x2600.bin`, the integer network `sepai.int8.bin` and its `model.json`
+- `webui/index.html` -- browser interface
+- `plugin/` -- OpenCreator install, launch, and uninstall scripts
+- `opencreator-plugin.json` -- plugin manifest
 
 Settings and captured photos are stored outside this repository in OpenCreator's plugin data directory.
 

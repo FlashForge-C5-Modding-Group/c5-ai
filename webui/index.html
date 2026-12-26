@@ -140,6 +140,10 @@ code{font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:5px}
       <div class="stack"><div class="panel pad"><p class="label">Notifications</p>
         <p class="note" style="margin:0 0 12px">Get a message with the photo when a print looks wrong or was paused. Works with Discord, Telegram, ntfy, email and
         <a href="https://github.com/caronc/apprise/wiki" target="_blank" rel="noopener" style="color:var(--brand)">many more</a> through Apprise.</p>
+        <p class="note hide" id="lowmemory" style="margin:0 0 12px;color:var(--watch)">This printer has 256 MB of memory. Please use an
+        <a href="https://github.com/caronc/apprise-api" target="_blank" rel="noopener" style="color:var(--brand)">Apprise server</a> on another
+        machine, and add its address here, like http://192.168.1.5:8000/notify/printer. Other addresses, like discord://, run
+        Apprise on the printer itself: that takes about 32 MB for every message, also during a print, and can freeze it.</p>
         <div id="addresses"></div>
         <div class="row"><input type="text" id="address" autocomplete="off" spellcheck="false" placeholder="discord://... or your Apprise server's address" style="flex:1;min-width:180px"><button class="btn" id="addaddress">Add</button></div>
         <div class="row"><button class="btn ghost" id="testnotify">Send a test</button><span id="notifynote" class="note"></span></div>
@@ -306,6 +310,8 @@ function showNotify(j){
     remove.onclick = async () => showNotify(await api('/api/notify', {body: {remove: i}}));
     row.append(name, remove); return row;
   }));
+  $('lowmemory').classList.toggle('hide', !j.low_memory);
+  if (j.low_memory) $('address').placeholder = 'http://your Apprise server/notify/...';
   $('testnotify').disabled = !j.addresses.length || j.installing;
   $('notifynote').textContent = j.note;
   if (j.installing || j.note === 'Sending') notifyTimer = setTimeout(loadNotify, 2000);

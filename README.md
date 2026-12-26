@@ -54,7 +54,11 @@ Add an address under **Notifications** to get a message with the photo when a pr
 
 - an [Apprise](https://github.com/caronc/apprise/wiki) address, like `discord://...`, `tgram://...` or `ntfy://...`.
   The first one installs Apprise on the printer (about 23 MB and three minutes, never during a print);
-- or the `http://` address of an Apprise server of your own. Nothing is installed, so this suits printers with 256 MB.
+- or the `http://` address of an [Apprise server](https://github.com/caronc/apprise-api) of your own, like
+  `http://192.168.1.5:8000/notify/printer`. Nothing is installed on the printer.
+
+**On a printer with 256 MB, use an Apprise server on another machine.** Apprise on the printer takes about 32 MB for
+every message, also during a print, and running out of memory can freeze the printer. The page says so on those printers.
 
 ### Crop
 

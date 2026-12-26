@@ -131,8 +131,10 @@ code{font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:5px}
           <span class="d">Once per print, from the pause level below. A warning always shows on the printer and in Mainsail/Fluidd.</span></div>
         <div class="field"><span class="t">Pause at</span><select id="pause_at"><option>0.8</option><option>0.85</option><option>0.9</option><option>0.95</option><option>0.99</option></select>
           <span class="d">Keep this above the warn level.</span></div>
-        <div class="field"><span class="t">Zoom in to confirm</span><label class="switch"><input type="checkbox" id="zoom"><span></span></label>
-          <span class="d">A second look at the middle of the picture before warning.</span></div>
+        <div class="field"><span class="t">Take a closer look</span><label class="switch"><input type="checkbox" id="zoom"><span></span></label>
+          <span class="d">When a picture looks wrong, or might, the middle of it is checked again from closer by.</span></div>
+        <div class="field"><span class="t">Compare with earlier (experimental)</span><label class="switch"><input type="checkbox" id="rise"><span></span></label>
+          <span class="d">Also warn when a print looks much worse than it did before. Can give more false alarms. Never pauses a print by itself.</span></div>
         <div class="row"><button class="btn" id="save">Save</button><span id="saved" class="note"></span></div>
       </div>
       <div class="stack"><div class="panel pad"><p class="label">Notifications</p>
@@ -234,7 +236,7 @@ async function tick(){
     $('err').textContent = s.error || '';
     if (!s.checking && $('chk').textContent === 'Checking...') $('chk').textContent = 'Done';
     if (s.last_check && s.last_check !== lastCheck) { lastCheck = s.last_check; $('cam').src = '/api/frame.jpg?t=' + s.last_check; }
-    if (!settingsShown) { settingsShown = true; $('threshold').value = s.warn_at; $('checks').value = s.confirm_checks; $('interval').value = s.check_every; $('pause').checked = s.pause; $('pause_at').value = s.pause_at; $('zoom').checked = s.zoom_check; $('contrib').checked = s.contribute; $('autosend').checked = s.autosend; $('autosend').disabled = !s.contribute; }
+    if (!settingsShown) { settingsShown = true; $('threshold').value = s.warn_at; $('checks').value = s.confirm_checks; $('interval').value = s.check_every; $('pause').checked = s.pause; $('pause_at').value = s.pause_at; $('zoom').checked = s.zoom_check; $('rise').checked = s.rise_check; $('contrib').checked = s.contribute; $('autosend').checked = s.autosend; $('autosend').disabled = !s.contribute; }
   } catch (e) { $('pill').className = 'state bad'; $('pilltext').textContent = 'Offline'; }
 }
 // The next model is trained on photos from printers like this one, so the main page asks for them.
@@ -260,7 +262,7 @@ capMenu.querySelectorAll('button').forEach(b => b.onclick = async e => {
   if (tab === 'improve') loadFrames();
 });
 $('checknow').onclick = async () => { const r = await api('/api/check', {body: {}}); $('chk').textContent = r.error || 'Checking...'; };
-$('save').onclick = async () => { await api('/api/settings', {body: {warn_at: +$('threshold').value, confirm_checks: +$('checks').value, check_every: +$('interval').value, pause: $('pause').checked, pause_at: +$('pause_at').value, zoom_check: $('zoom').checked}}); $('saved').textContent = 'Saved'; setTimeout(() => $('saved').textContent = '', 2000); };
+$('save').onclick = async () => { await api('/api/settings', {body: {warn_at: +$('threshold').value, confirm_checks: +$('checks').value, check_every: +$('interval').value, pause: $('pause').checked, pause_at: +$('pause_at').value, zoom_check: $('zoom').checked, rise_check: $('rise').checked}}); $('saved').textContent = 'Saved'; setTimeout(() => $('saved').textContent = '', 2000); };
 $('contrib').onchange = async () => { await api('/api/settings', {body: {contribute: $('contrib').checked}}); loadFrames(); };
 $('autosend').onchange = async () => { await api('/api/settings', {body: {autosend: $('autosend').checked}}); loadFrames(); };
 async function loadFrames(){

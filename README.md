@@ -71,6 +71,16 @@ details a closer look. Clear frames need only one inference. The second look reu
 only the input pixels change. Set `zoom_pct` to change the center area (50-100 percent), or turn `zoom_check` off in
 the WebUI to disable the extra inference.
 
+A picture that is only in doubt gets the closer look too: from `doubt_at` (default 0.4) up to `warn_at`. When the
+closer view scores `sure_at` (default 0.9) or more, the check counts as a warning, so small failures are found earlier.
+Such a check never counts towards pausing.
+
+### Compare with earlier (experimental)
+
+With `rise_check` on (off by default), a check also counts as a warning when it scores 0.3 or more and far above the
+checks before it in the same print. It can find a failure the score alone doesn't show yet, but it gives more false
+alarms, and it never pauses a print by itself.
+
 ### Warnings, pausing and print history
 
 A failure counts once it shows in `confirm_checks` of the last `2 x confirm_checks - 1` checks at `warn_at` or more,

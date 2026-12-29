@@ -31,8 +31,9 @@ Settings and captured photos are stored outside this repository in OpenCreator's
 
 ## Licence
 
-Everything in this repository is under `LICENSE`. `models/ATTRIBUTION.md` lists the public datasets the model
-was trained on and their licences; `models/CHANGELOG.md` lists model changes.
+Everything in this repository is under `LICENSE`. `models/ATTRIBUTION.md` credits the weights the model
+starts from (timm, Apache-2.0) and the public datasets it was trained on; `models/CHANGELOG.md` lists model
+changes.
 
 ### Camera
 

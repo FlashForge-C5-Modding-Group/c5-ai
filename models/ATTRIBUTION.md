@@ -1,3 +1,10 @@
+# The model
+
+It starts from the [`mobilenetv3_small_100.lamb_in1k`](https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k)
+weights of [timm](https://github.com/huggingface/pytorch-image-models), Copyright 2019 Ross Wightman, under the Apache
+License 2.0 (`LICENSE-timm`). They were changed: given a new output, trained further on the photos below, and turned
+into whole numbers for the printer.
+
 # Images in sepai-v3
 
 Public datasets (Roboflow Universe):

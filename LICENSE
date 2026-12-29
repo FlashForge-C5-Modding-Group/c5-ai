@@ -52,9 +52,10 @@ you turn it on, and is covered by what the page shows when you do.
 
 5. Third-party material
 
-The Model was trained on public datasets listed in models/ATTRIBUTION.md, each under its own license. The
-Software also uses system libraries that are not part of this repository. Nothing in this license limits
-rights you have under those licenses.
+The Model starts from weights of timm under the Apache License 2.0 (models/LICENSE-timm) and was trained on
+public datasets, each under its own license. Both are listed in models/ATTRIBUTION.md. The Software
+also uses system libraries that are not part of this repository. Nothing in this license limits rights you
+have under those licenses.
 
 6. Ending this license
 

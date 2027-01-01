@@ -106,7 +106,8 @@ What to expect:
 ### On HappyScreen
 
 The plugin brings a page and a tile for [HappyScreen](https://opencreatorcfw.github.io/happyscreen/plugins/) 0.9.1 or
-newer: what the AI thinks of the print, the camera's picture, **Check now**, and the switches for pausing and warping.
+newer: what the AI thinks of the print, the camera's picture, **Check now**, how sure it has to be to warn and to pause, and
+the switches for pausing and warping.
 Turn it on under **Settings**, **HappyPlugins**. To put the tile on a home page, edit the page and add **AI**.
 
 ### Warnings, pausing and print history

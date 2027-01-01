@@ -2,7 +2,8 @@
 -- ai-mips gets both from sep-ai; everything else is on its web page, port 7180.
 local page = ui.page {title = "Creator 5 AI"}
 
-local tile, verdict, detail, warping, check, switches
+local tile, verdict, detail, warping, check, switches, levels
+local known = {}
 local WARPING = {
   off = "Warping: no edge of this print can be watched",
   learning = "Warping: learning what it looks like",
@@ -63,6 +64,13 @@ local function update(now)
   for name, switch in pairs(switches) do
     switch:set("value", now[name] and true or false)
   end
+  -- only when it changed, or it would move under the finger
+  for name, level in pairs(levels) do
+    if now[name] and now[name] ~= known[name] then
+      known[name] = now[name]
+      level:set("value", math.floor(now[name] * 100 + 0.5))
+    end
+  end
 end
 
 local eye = page:app {
@@ -82,8 +90,21 @@ local function setting(name, text, about)
     on_change = function(_, on) eye:send {settings = {[name] = on}} end,
   }
 end
+local function level(name, text, colour)
+  return page:slider {
+    text = text, min = 5, max = 99, value = 80, format = "%.0f%%", colour = colour,
+    on_change = function(_, percent)
+      known[name] = nil
+      eye:send {settings = {[name] = math.floor(percent + 0.5) / 100}}
+    end,
+  }
+end
+levels = {
+  warn_at = level("warn_at", "Warn when this sure", "warning"),
+  pause_at = level("pause_at", "Pause when this sure", "danger"),
+}
 switches = {
-  pause = setting("pause", "Pause the print", "When the AI is very sure that it went wrong"),
+  pause = setting("pause", "Pause the print", "Once per print, when it is as sure as set above"),
   warp_check = setting("warp_check", "Watch for warping", "Experimental. Warns when an edge comes up, never pauses"),
 }
 page:text {text = "More settings, photos and notifications are on its web page, port 7180 of this printer.", colour = "dim"}

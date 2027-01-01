@@ -86,6 +86,29 @@ With `rise_check` on (off by default), a check also counts as a warning when it 
 checks before it in the same print. It can find a failure the score alone doesn't show yet, but it gives more false
 alarms, and it never pauses a print by itself.
 
+### Watch for warping (experimental)
+
+With `warp_check` on (off by default), it also warns when an edge of the print comes up from the plate. It reads the
+first layer from the G-code, so it knows where the camera should see the front edges of a flat print at the current
+height. It remembers what is there early on, and looks for it again during the print. An edge that is found 1 mm or
+more higher than the others, 8 looks in a row, has come up. It warns once per print, in the console and through your
+notifications with the photo, and never pauses.
+
+What to expect:
+
+- It needs the camera where a Creator 5 has it, and the G-code of a slicer that marks its layers (Orca, PrusaSlicer, Cura).
+- It learns from about 4 to 8 mm of height and can warn from about 15 mm, so low prints are not covered.
+- It only sees edges that face the camera and aren't hidden. On 47 timelapses of flat prints it could judge 14, and had
+  no false alarm. Of lifts of 2 mm that were drawn into those, it found 6.
+- It has not seen a real warped print yet. If you have one, [tell us](https://discord.gg/RsdkqDtfww) how it went.
+- It works on the processor and takes no graphics chip: a look costs little, and there is one for every 0.6 mm at most.
+
+### On HappyScreen
+
+The plugin brings a page and a tile for [HappyScreen](https://opencreatorcfw.github.io/happyscreen/plugins/) 0.9.1 or
+newer: what the AI thinks of the print, the camera's picture, **Check now**, and the switches for pausing and warping.
+Turn it on under **Settings**, **HappyPlugins**. To put the tile on a home page, edit the page and add **AI**.
+
 ### Warnings, pausing and print history
 
 A failure counts once it shows in `confirm_checks` of the last `2 x confirm_checks - 1` checks at `warn_at` or more,

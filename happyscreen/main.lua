@@ -8,7 +8,7 @@ local WARPING = {
   off = "Warping: no edge of this print can be watched",
   learning = "Warping: learning what it looks like",
   watching = "Warping: nothing has come up",
-  no_view = "Warping: the camera isn't where it usually is",
+  no_view = "Warping: the camera sits differently. Line up the bed outline on the web page, port 7180",
 }
 
 local function show(text, colour)

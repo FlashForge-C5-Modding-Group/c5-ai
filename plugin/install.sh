@@ -47,6 +47,7 @@ mkdir -p "$DATA/data/frames"
   "crop_bottom": 0,
   "zoom_check": true,
   "warp_check": false,
+  "bed_view": "",
   "zoom_pct": 75,
   "skip_same": true,
   "same_eps": 2.0,

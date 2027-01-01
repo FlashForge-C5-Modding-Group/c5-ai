@@ -96,12 +96,23 @@ notifications with the photo, and never pauses.
 
 What to expect:
 
-- It needs the camera where a Creator 5 has it, and the G-code of a slicer that marks its layers (Orca, PrusaSlicer, Cura).
+- It finds the bed by itself when the camera sits where a Creator 5 has it. If yours is shifted or turned, see
+  [Bed outline](#bed-outline).
+- It needs the G-code of a slicer that marks its layers (Orca, PrusaSlicer, Cura).
 - It learns from about 4 to 8 mm of height and can warn from about 15 mm, so low prints are not covered.
-- It only sees edges that face the camera and aren't hidden. On 47 timelapses of flat prints it could judge 14, and had
-  no false alarm. Of lifts of 2 mm that were drawn into those, it found 6.
+- It only sees edges that face the camera and aren't hidden. On 47 timelapses of flat prints it could judge 16, and had
+  no false alarm. Of lifts of 2.5 mm that were drawn into those, it found 6.
 - It has not seen a real warped print yet. If you have one, [tell us](https://discord.gg/RsdkqDtfww) how it went.
 - It works on the processor and takes no graphics chip: a look costs little, and there is one for every 0.6 mm at most.
+
+#### Bed outline
+
+For a camera that is shifted or turned. Home the printer, move Z to about 30 mm and turn the light on. Then, on the web
+page, press **Adjust** next to **Bed outline** and drag the corners until the green lines lie on the edges of the plate.
+**Use this** saves it, **Back to automatic** undoes it. It needs the same lens: a different camera won't fit.
+
+Take your time with it, a few pixels matter. In a test with a camera turned by a few degrees, an exact outline gave no false
+alarm on 13 prints, and one that was off by 4 to 5 pixels gave one.
 
 ### On HappyScreen
 

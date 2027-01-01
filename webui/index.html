@@ -8,6 +8,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",ui-sans-serif,system-ui,"Segoe UI",sans-serif}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);
 border-bottom:1px solid var(--rule)}
+#bed{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);padding:14px}
+#bed>*{max-width:1180px;margin-left:auto;margin-right:auto}
 .top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px 20px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:18px}
 .seg{display:flex;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:3px;margin-left:12px}
@@ -137,7 +139,20 @@ code{font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:5px}
         <div class="field"><span class="t">Compare with earlier (experimental)</span><label class="switch"><input type="checkbox" id="rise"><span></span></label>
           <span class="d">Also warn when a print looks much worse than it did before. Can give more false alarms. Never pauses a print by itself.</span></div>
         <div class="field"><span class="t">Watch for warping (experimental)</span><label class="switch"><input type="checkbox" id="warp"><span></span></label>
-          <span class="d">Warns when an edge of the print comes up from the plate, by comparing the picture with the G-code's first layer. Needs the camera where a Creator 5 has it and a print of about 2 cm or more, and can't see the back. Never pauses a print.</span></div>
+          <span class="d">Warns when an edge of the print comes up from the plate, by comparing the picture with the G-code's first layer. Needs a print of about 2 cm or more, and can't see the back. Never pauses a print.</span></div>
+        <div class="field"><span class="t">Bed outline</span><button class="btn ghost" id="bedopen">Adjust</button>
+          <span class="d" id="bedabout">For the warping check. It finds the bed by itself when the camera sits where it usually does. If yours is shifted, line the outline up here.</span></div>
+        <div id="bed" class="hide">
+          <svg id="bedsvg" viewBox="-180 -90 1640 1000" style="width:100%;max-height:calc(100vh - 190px);display:block;background:#111;border-radius:12px;touch-action:none;user-select:none">
+            <image id="bedpic" width="1280" height="720"/>
+            <path id="bedfill" fill="var(--brand)" fill-opacity=".12" style="cursor:move"/>
+            <path id="bedline" fill="none" stroke="#3ddc84" stroke-width="5" pointer-events="none"/>
+            <g id="bedcorners"></g>
+          </svg>
+          <p class="note" id="bednote"></p>
+          <div class="row"><button class="btn" id="bedsave">Use this</button><button class="btn ghost" id="bedpicture">New picture</button>
+            <button class="btn ghost" id="bedreset">Back to automatic</button><button class="btn ghost" id="bedclose">Close</button><span id="bedmsg" class="note"></span></div>
+        </div>
         <div class="row"><button class="btn" id="save">Save</button><span id="saved" class="note"></span></div>
       </div>
       <div class="stack"><div class="panel pad"><p class="label">Notifications</p>
@@ -242,7 +257,7 @@ async function tick(){
     $('last').textContent = 'Last check ' + ago(s.last_check); $('took').textContent = s.took_ms ? s.took_ms+' ms per check' : '';
     $('err').textContent = s.error || '';
     $('warpnote').textContent = !s.printing || !s.warp_check ? '' : {off: 'Warping: no edge of this print can be watched', learning: 'Warping: learning what this print looks like',
-      watching: 'Warping: nothing has come up', lifted: 'Warping: an edge has come up about ' + s.warp.mm + ' mm', no_view: "Warping: the camera doesn't sit where it usually does"}[s.warp.state];
+      watching: 'Warping: nothing has come up', lifted: 'Warping: an edge has come up about ' + s.warp.mm + ' mm', no_view: 'Warping: the camera sits differently. Line up the bed outline under Watch for warping'}[s.warp.state];
     if (!s.checking && $('chk').textContent === 'Checking...') $('chk').textContent = 'Done';
     if (s.last_check && s.last_check !== lastCheck) { lastCheck = s.last_check; $('cam').src = '/api/frame.jpg?t=' + s.last_check; }
     if (!settingsShown) { settingsShown = true; $('threshold').value = s.warn_at; $('checks').value = s.confirm_checks; $('interval').value = s.check_every; $('pause').checked = s.pause; $('pause_at').value = s.pause_at; $('zoom').checked = s.zoom_check; $('rise').checked = s.rise_check; $('warp').checked = s.warp_check; $('contrib').checked = s.contribute; $('autosend').checked = s.autosend; $('autosend').disabled = !s.contribute; }
@@ -274,6 +289,79 @@ $('checknow').onclick = async () => { const r = await api('/api/check', {body: {
 $('save').onclick = async () => { await api('/api/settings', {body: {warn_at: +$('threshold').value, confirm_checks: +$('checks').value, check_every: +$('interval').value, pause: $('pause').checked, pause_at: +$('pause_at').value, zoom_check: $('zoom').checked, rise_check: $('rise').checked, warp_check: $('warp').checked}}); $('saved').textContent = 'Saved'; setTimeout(() => $('saved').textContent = '', 2000); };
 $('contrib').onchange = async () => { await api('/api/settings', {body: {contribute: $('contrib').checked}}); loadFrames(); };
 $('autosend').onchange = async () => { await api('/api/settings', {body: {autosend: $('autosend').checked}}); loadFrames(); };
+// ---- the bed outline. BED is where the camera of the printer that the warping check was made on sits: how it is turned
+// (axis times angle) and moved (mm), the same as USUAL in warp.c. Dragging the corners finds where this one does.
+const BED = [1.8352116, -0.8001886, 0.546292, 2.5701033, 2.5601918, 86.8967802], PLATE = [[-5.5,-11.5],[261.5,-11.5],[261.5,261],[-5.5,261]];
+function bedSees(view, x, y, z){
+  const a = Math.hypot(view[0], view[1], view[2]) || 1e-9, [i, j, k] = [view[0]/a, view[1]/a, view[2]/a], c = Math.cos(a), s = Math.sin(a), d = 1 - c, h = -z;
+  const X = (c+i*i*d)*x + (i*j*d-k*s)*y + (i*k*d+j*s)*h + view[3], Y = (j*i*d+k*s)*x + (c+j*j*d)*y + (j*k*d-i*s)*h + view[4];
+  const Z = Math.max((k*i*d-j*s)*x + (k*j*d+i*s)*y + (c+k*k*d)*h + view[5], 1), p = X/Z, q = Y/Z, r = p*p + q*q, bend = 1 - 0.0447717*r + 0.270322*r*r;
+  return [589.9764*p*bend + 661.6551, 589.9764*q*bend + 366.0579];
+}
+// Least squares from where it usually is, which also holds it back a little: corners are never put down exactly.
+function bedFit(corners, z){
+  const loose = [0.35, 0.35, 0.35, 40, 40, 40];
+  const off = v => PLATE.flatMap((c, n) => { const at = bedSees(v, c[0], c[1], z); return [(at[0]-corners[n][0])/4, (at[1]-corners[n][1])/4]; })
+    .concat(v.map((x, n) => (x - BED[n]) / loose[n]));
+  const size = e => e.reduce((s, x) => s + x*x, 0);
+  let v = BED.slice(), e = off(v), damp = 0.01;
+  for (let round = 0; round < 60; round++) {
+    const slope = v.map((x, n) => { const h = n < 3 ? 1e-5 : 1e-3, w = v.slice(); w[n] += h; return off(w).map((y, m) => (y - e[m]) / h); });
+    const A = slope.map((a, n) => slope.map(b => a.reduce((s, x, m) => s + x*b[m], 0)).concat(-a.reduce((s, x, m) => s + x*e[m], 0)));
+    for (let n = 0; n < 6; n++) A[n][n] *= 1 + damp;
+    for (let n = 0; n < 6; n++) {
+      let best = n; for (let m = n + 1; m < 6; m++) if (Math.abs(A[m][n]) > Math.abs(A[best][n])) best = m;
+      [A[n], A[best]] = [A[best], A[n]];
+      for (let m = 0; m < 6; m++) if (m !== n) { const f = A[m][n] / A[n][n]; for (let t = n; t < 7; t++) A[m][t] -= f * A[n][t]; }
+    }
+    const next = v.map((x, n) => x + A[n][6] / A[n][n]), worse = off(next);
+    if (size(worse) < size(e)) { const done = size(e) - size(worse) < 1e-9; v = next; e = worse; damp /= 5; if (done) break; }
+    else if ((damp *= 5) > 1e9) break;
+  }
+  return v;
+}
+let bedView = BED.slice(), bedZ = null, bedAt = [], bedMoved = false;
+function bedDraw(){
+  let path = '';
+  PLATE.forEach((c, n) => { const d = PLATE[(n+1) % 4];
+    for (let t = 0; t < 20; t++) path += (path ? 'L' : 'M') + bedSees(bedView, c[0] + (d[0]-c[0])*t/20, c[1] + (d[1]-c[1])*t/20, bedZ).map(x => x.toFixed(1)).join(' '); });
+  $('bedline').setAttribute('d', path + 'Z'); $('bedfill').setAttribute('d', path + 'Z');
+  $('bedcorners').innerHTML = bedAt.map((p, n) => '<circle data-n="' + n + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="26" fill="#3ddc84" fill-opacity=".35" stroke="#fff" stroke-width="4" style="cursor:grab"/>').join('');
+}
+function bedCorners(){ bedAt = PLATE.map(c => bedSees(bedView, c[0], c[1], bedZ)); }
+async function bedPicture(){
+  const b = await api('/api/bed'), ready = b.z != null && b.z >= 2 && b.z <= 75;
+  $('bedsvg').classList.toggle('hide', !ready); $('bedsave').disabled = !ready;
+  $('bednote').textContent = ready
+    ? "Drag the corners until the green lines lie on the edges of the plate, without the tab at the front. Drag the middle to move all of it. A corner can be hidden or outside of the picture: go by the lines."
+    : b.z == null ? 'The printer has to know where its bed is: home it, move Z to about 30 mm, turn the light on, then press New picture.'
+    : 'The corners are seen best with Z between 2 and 75 mm, and it is at ' + b.z + '. Move it to about 30 mm, then press New picture.';
+  if (!ready) return;
+  if (!bedMoved) bedView = b.bed_view ? b.bed_view.split(',').map(Number) : BED.slice();
+  bedZ = b.z; bedCorners(); bedDraw();
+  $('bedpic').setAttribute('href', '/api/live.jpg?t=' + Date.now());
+}
+$('bedopen').onclick = () => { bedMoved = false; $('bedmsg').textContent = ''; if (!$('bed').classList.toggle('hide')) bedPicture(); };
+$('bedclose').onclick = () => $('bed').classList.add('hide');
+$('bedpicture').onclick = bedPicture;
+(() => {
+  const svg = $('bedsvg'); let held = null, from;
+  const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+  svg.onpointerdown = e => {
+    const corner = e.target.dataset && e.target.dataset.n;
+    if (corner == null && e.target.id !== 'bedfill') return;
+    held = corner == null ? [0, 1, 2, 3] : [+corner]; from = at(e); svg.setPointerCapture(e.pointerId); e.preventDefault();
+  };
+  svg.onpointermove = e => {
+    if (!held) return;
+    const to = at(e); held.forEach(n => { bedAt[n] = [bedAt[n][0] + to[0] - from[0], bedAt[n][1] + to[1] - from[1]]; });
+    from = to; bedMoved = true; bedView = bedFit(bedAt, bedZ); bedDraw();
+  };
+  svg.onpointerup = svg.onpointercancel = () => { held = null; };
+})();
+async function bedSave(view, text){ const r = await api('/api/settings', {body: {bed_view: view}}); $('bedmsg').textContent = r.error || text; bedMoved = false; bedPicture(); }
+$('bedsave').onclick = () => bedSave(bedView.map(x => x.toFixed(5)).join(','), 'Saved. The warping check uses it from now on.');
+$('bedreset').onclick = () => bedSave('', 'It finds the bed by itself again.');
 async function loadFrames(){
   const j = await api('/api/frames'); labelsAll = ['ok'].concat(j.labels.filter(l => l !== 'ok'));
   $('contrib').checked = j.contribute; $('autosend').checked = j.autosend; $('autosend').disabled = !j.contribute;

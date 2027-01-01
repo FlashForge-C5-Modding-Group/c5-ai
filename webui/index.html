@@ -9,6 +9,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",ui-san
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);
 border-bottom:1px solid var(--rule)}
 #bed{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);padding:14px}
+#bed .bedwait{color:var(--watch);font-size:15px;font-weight:600}
 #bed>*{max-width:1180px;margin-left:auto;margin-right:auto}
 .top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px 20px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:18px}
@@ -331,19 +332,23 @@ function bedDraw(){
 function bedCorners(){ bedAt = PLATE.map(c => bedSees(bedView, c[0], c[1], bedZ)); }
 async function bedPicture(){
   const b = await api('/api/bed'), ready = b.z != null && b.z >= 2 && b.z <= 75;
-  $('bedsvg').classList.toggle('hide', !ready); $('bedsave').disabled = !ready;
+  ['bedfill', 'bedline', 'bedcorners'].forEach(i => $(i).style.display = ready ? '' : 'none'); $('bedsave').disabled = !ready;
+  $('bedpic').setAttribute('href', '/api/live.jpg?t=' + Date.now());
+  $('bednote').classList.toggle('bedwait', !ready);
   $('bednote').textContent = ready
     ? "Drag the corners until the green lines lie on the edges of the plate, without the tab at the front. Drag the middle to move all of it. A corner can be hidden or outside of the picture: go by the lines."
-    : b.z == null ? 'The printer has to know where its bed is: home it, move Z to about 30 mm, turn the light on, then press New picture.'
-    : 'The corners are seen best with Z between 2 and 75 mm, and it is at ' + b.z + '. Move it to about 30 mm, then press New picture.';
+    : b.z == null ? 'No outline yet: the printer isn\'t homed, so it doesn\'t know how far down the bed is. Home it, move Z to about 30 mm, turn the light on, then press New picture.'
+    : 'No outline yet: Z is at ' + b.z + ' mm, and the corners are seen best between 2 and 75. Move it to about 30 mm, then press New picture.';
   if (!ready) return;
   if (!bedMoved) bedView = b.bed_view ? b.bed_view.split(',').map(Number) : BED.slice();
   bedZ = b.z; bedCorners(); bedDraw();
-  $('bedpic').setAttribute('href', '/api/live.jpg?t=' + Date.now());
 }
 $('bedopen').onclick = () => { bedMoved = false; $('bedmsg').textContent = ''; if (!$('bed').classList.toggle('hide')) bedPicture(); };
 $('bedclose').onclick = () => $('bed').classList.add('hide');
-$('bedpicture').onclick = bedPicture;
+$('bedpicture').onclick = async () => {
+  $('bedmsg').textContent = 'Asking the printer...'; await bedPicture();
+  $('bedmsg').textContent = ($('bedsave').disabled ? 'Still not ready, see above. Checked ' : 'New picture ') + new Date().toLocaleTimeString();
+};
 (() => {
   const svg = $('bedsvg'); let held = null, from;
   const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
